@@ -1,0 +1,172 @@
+.Victory {
+  display: grid;
+  align-items: center;
+
+  .u-container {
+    width: 90vmin;
+    height: 90vmin;
+    margin: auto;
+    position: relative;
+
+    .u-background {
+      width: 100%;
+      height: 80%;
+      bottom: 0;
+      position: absolute;
+    }
+
+    .u-foreground {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+
+      .u-mark {
+        width: 100%;
+        height: 50%;
+      }
+
+      .u-list {
+        padding: 0 5%;
+        height: 35%;
+
+        .u-list-item {
+          padding: 0 10%;
+          margin: 3%;
+          height: 40%;
+          display: flex;
+          justify-content: space-between;
+          background-image: url("../../../assets/img/victory_container.png");
+          background-repeat: no-repeat;
+          background-size: 100% 100%;
+          align-items: center;
+
+          .u-item-image {
+            height: 90%;
+          }
+
+          .u-item-text {
+            font-family: "HaettenschweilerRegular", fantasy, Courier, monospace;
+            color: #f7cf29;
+            font-size: 6vmin;
+            -webkit-text-stroke: 0.05em #390b13;
+            padding-right: 15%;
+          }
+        }
+      }
+
+      .u-chain-status {
+        margin: 2vmin 5%;
+        padding: 1.5vmin 2vmin;
+        border-radius: 8px;
+        font-family: "HaettenschweilerRegular", fantasy, Courier, monospace;
+        font-size: 2.5vmin;
+        text-align: center;
+
+        .u-chain-pending {
+          color: #f7cf29;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 1vmin;
+
+          .u-spinner {
+            animation: spin 1s linear infinite;
+          }
+        }
+
+        .u-chain-success {
+          color: #4ade80;
+          display: flex;
+          flex-direction: column;
+          gap: 0.5vmin;
+
+          .u-chain-link {
+            color: #60a5fa;
+            text-decoration: underline;
+            font-size: 2vmin;
+            
+            &:hover {
+              color: #93c5fd;
+            }
+          }
+
+          .u-wallet-info {
+            color: #a3a3a3;
+            font-size: 1.8vmin;
+            margin-top: 0.3vmin;
+          }
+        }
+
+        .u-chain-waiting {
+          color: #fbbf24;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .u-chain-error {
+          color: #f87171;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 2vmin;
+
+          .u-retry-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 0.5vmin 2vmin;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 2vmin;
+
+            &:hover {
+              background: #ef4444;
+            }
+
+            &:disabled {
+              opacity: 0.5;
+              cursor: not-allowed;
+            }
+          }
+        }
+      }
+
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      .u-btn-group {
+        position: absolute;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        text-align: center;
+        justify-content: space-evenly;
+        bottom: 4vmin;
+
+        .u-button {
+          text-align: center;
+          align-items: center;
+          background-image: url("../../../assets/img/victory_button.png");
+          background-repeat: no-repeat;
+          background-size: 100% 100%;
+          width: 30vmin;
+          border-radius: 100px;
+          color: #f9f8cb;
+          font-family: "HaettenschweilerRegular", fantasy, Courier, monospace;
+          font-size: 4vmin;
+          background-color: transparent;
+          border-color: transparent;
+          -webkit-text-stroke: 0.05em #0c6c6d;
+        }
+
+        .u-button:active {
+          font-size: 3.95vmin;
+        }
+      }
+    }
+  }
+}
