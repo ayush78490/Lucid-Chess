@@ -7,29 +7,31 @@ import item1Img from "../../../assets/img/victory_item1.png";
 import item2Img from "../../../assets/img/victory_item2.png";
 import { useEffect, useState } from "react";
 import Ranking from "../Ranking/Ranking";
-import { 
-  submitGameResultWithWallet, 
-  formatAddressShort, 
+import {
+  submitGameResultWithWallet,
+  formatAddressShort,
   initGearApi,
   checkWalletInstalled,
-  connectWallet 
+  connectWallet
 } from "../../../utils/vara-contract";
 
-export const Victory = ({ 
-  show, 
-  roomName, 
-  onClickLLGSymbol, 
+export const Victory = ({
+  show,
+  roomName,
+  onClickLLGSymbol,
   tax,
   wallet,
   player1Address,
   player2Address,
   winnerAddress,
+  betAmount,
+  difficulty,
 }) => {
   const [loading, setLoading] = useState(false);
   const [llgToGetPaid, setLLGToGetPaid] = useState(0);
   const [llgDeposited, setLLGDeposited] = useState(0);
   const [ranking, setRanking] = useState(false);
-  
+
   // Blockchain state
   const [submittingToChain, setSubmittingToChain] = useState(false);
   const [chainResult, setChainResult] = useState(null);
@@ -39,7 +41,7 @@ export const Victory = ({
 
   useEffect(() => {
     calcLLGs();
-  }, [roomName, tax]);
+  }, [roomName, tax, betAmount]);
 
   // Auto-submit when modal shows
   useEffect(() => {
@@ -50,7 +52,7 @@ export const Victory = ({
 
   const checkAndSubmit = async () => {
     const walletCheck = checkWalletInstalled();
-    
+
     if (!walletCheck.installed) {
       setChainError('No wallet found. Install SubWallet or Talisman to record wins.');
       return;
@@ -58,9 +60,9 @@ export const Victory = ({
 
     try {
       setSubmittingToChain(true);
-      
+
       const walletResult = await connectWallet();
-      
+
       if (walletResult.success) {
         setWalletConnected(true);
         setConnectedAddress(walletResult.address);
@@ -77,7 +79,7 @@ export const Victory = ({
 
   const submitToBlockchain = async (signerAddress) => {
     const address = signerAddress || connectedAddress || wallet;
-    
+
     if (!address) {
       setChainError('No wallet connected');
       return;
@@ -90,9 +92,9 @@ export const Victory = ({
       const p1 = player1Address || address;
       const p2 = player2Address || '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
       const winner = winnerAddress || address;
-      
+
       const result = await submitGameResultWithWallet(address, p1, p2, winner);
-      
+
       setChainResult(result);
     } catch (error) {
       setChainError(error.message || 'Failed to record result');
@@ -111,6 +113,15 @@ export const Victory = ({
   };
 
   const calcLLGs = () => {
+    // If we have betAmount from P2E mode, use it
+    if (betAmount && betAmount > 0) {
+      const payout = betAmount * 2; // Win = 2x bet
+      setLLGToGetPaid(payout);
+      setLLGDeposited((payout * (100 - tax)) / 100);
+      return;
+    }
+
+    // Otherwise use room-based amounts for P2P mode
     switch (roomName) {
       case "Silver Room":
         setLLGToGetPaid(100);
@@ -147,6 +158,25 @@ export const Victory = ({
           <Image className="u-background" src={backImg}></Image>
           <div className="u-foreground">
             <Image className="u-mark" src={markImg}></Image>
+
+            {/* Bet Information (for P2E mode) */}
+            {betAmount && betAmount > 0 && (
+              <div className="u-bet-info">
+                <div className="u-bet-row">
+                  <span className="u-bet-label">Difficulty:</span>
+                  <span className="u-bet-value">{difficulty || 'N/A'}</span>
+                </div>
+                <div className="u-bet-row">
+                  <span className="u-bet-label">Bet Amount:</span>
+                  <span className="u-bet-value">{betAmount} TVARA</span>
+                </div>
+                <div className="u-bet-row highlight">
+                  <span className="u-bet-label">You Won:</span>
+                  <span className="u-bet-value">{betAmount * 2} TVARA</span>
+                </div>
+              </div>
+            )}
+
             <div className="u-list">
               <div className="u-list-item">
                 <Image className="u-item-image" src={item1Img}></Image>
@@ -157,7 +187,7 @@ export const Victory = ({
                 <div className="u-item-text">{llgDeposited}</div>
               </div>
             </div>
-            
+
             {/* Blockchain Status */}
             <div className="u-chain-status">
               {submittingToChain && (
@@ -166,14 +196,14 @@ export const Victory = ({
                   <span>Connecting to Vara Network...</span>
                 </div>
               )}
-              
+
               {chainResult && chainResult.success && (
                 <div className="u-chain-success">
                   <span>🎉 Victory recorded on Vara!</span>
                   {chainResult.explorerUrl && (
-                    <a 
-                      href={chainResult.explorerUrl} 
-                      target="_blank" 
+                    <a
+                      href={chainResult.explorerUrl}
+                      target="_blank"
                       rel="noopener noreferrer"
                       className="u-chain-link"
                     >
@@ -187,11 +217,11 @@ export const Victory = ({
                   )}
                 </div>
               )}
-              
+
               {chainError && (
                 <div className="u-chain-error">
                   <span>⚠️ {chainError}</span>
-                  <button 
+                  <button
                     className="u-retry-btn"
                     onClick={checkAndSubmit}
                     disabled={submittingToChain}

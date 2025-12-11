@@ -2,34 +2,29 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './Connect.scss'
-import { gameModes, userTypes } from "../../../utils/constant";
-
-// Vara Wallet Integration
-import {
-  connectWallet,
-  getCurrentWalletConnected,
-  checkWalletInstalled,
-  formatAddress,
-  getWalletDownloadLinks,
-  getAccounts,
-  selectAccount,
-} from '../../../utils/vara-wallet.js'
-
 import { networkConfig } from '../../../utils/address'
+import { useWallet } from '../../../context/WalletContext'
+import { getWalletDownloadLinks } from '../../../utils/vara-wallet.js'
 
 let arrInfo = {}
 
 export const Connect = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const [wallet, setWallet] = useState('')
-  const [status, setStatus] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [accounts, setAccounts] = useState([])
-  const [selectedAccountIndex, setSelectedAccountIndex] = useState(0)
-  const [walletInstalled, setWalletInstalled] = useState(false)
-  const [installedWallets, setInstalledWallets] = useState([])
+  const {
+    wallet,
+    accounts,
+    status,
+    isConnected,
+    walletInstalled,
+    installedWallets,
+    connect,
+    selectAccount,
+    formatAddress
+  } = useWallet()
 
+  const [loading, setLoading] = useState(false)
+  const [selectedAccountIndex, setSelectedAccountIndex] = useState(0)
   const [stage, setStage] = useState('connect')
 
   // Room entry fees (in VARA tokens - adjust as needed)
@@ -56,7 +51,7 @@ export const Connect = () => {
 
   arrInfo = {
     connect: {
-      text: amount > 0 
+      text: amount > 0
         ? `You need ${amount} ${networkConfig.symbol} to start the game.`
         : 'Connect your wallet to play!',
       button: 'Connect Wallet'
@@ -84,70 +79,40 @@ export const Connect = () => {
   }
 
   useEffect(() => {
-    // Check if wallet is installed on component mount
-    const walletCheck = checkWalletInstalled()
-    setWalletInstalled(walletCheck.installed)
-    setInstalledWallets(walletCheck.wallets)
-
-    if (!walletCheck.installed) {
+    if (!walletInstalled) {
       setStage('noWallet')
-      setStatus('Please install SubWallet or Talisman wallet extension.')
-    }
-
-    // Check if already connected
-    checkExistingConnection()
-  }, [])
-
-  const checkExistingConnection = async () => {
-    const result = await getCurrentWalletConnected()
-    if (result.connected) {
-      setWallet(result.address)
-      setAccounts(result.accounts || [])
-      setStatus(result.status)
-      // If Classic Room (free), go directly to join
-      if (location.state?.roomName === 'Classic Room') {
-        setStage('join')
+    } else if (isConnected) {
+      // If already connected, decide next stage
+      if (accounts.length > 1 && stage === 'connect') {
+        // If we just landed here and have multiple accounts, maybe let them select?
+        // But if they came from LandingPage, they are already connected.
+        // Let's check if we need to deposit.
+        checkDepositOrJoin()
       } else {
-        setStage('deposit')
+        checkDepositOrJoin()
       }
+    }
+  }, [walletInstalled, isConnected, accounts])
+
+  const checkDepositOrJoin = () => {
+    if (location.state?.roomName === 'Classic Room') {
+      setStage('join')
+    } else {
+      setStage('deposit')
     }
   }
 
-  /************************************************************************************* */
-  
   const connectWalletPressed = async () => {
     setLoading(true)
     try {
-      const result = await connectWallet()
-      
-      if (result.success) {
-        setWallet(result.address)
-        setAccounts(result.accounts)
-        setStatus(result.status)
-        
-        console.log("Connected accounts:", result.accounts)
-        console.log("Connected wallets:", result.wallets)
-
-        // If multiple accounts, let user select
-        if (result.accounts.length > 1) {
+      const success = await connect()
+      if (success) {
+        if (accounts.length > 1) {
           setStage('selectAccount')
         } else {
-          // If Classic Room (free), go directly to join
-          if (location.state?.roomName === 'Classic Room') {
-            setStage('join')
-          } else {
-            setStage('deposit')
-          }
+          checkDepositOrJoin()
         }
-        return true
-      } else {
-        setStatus(result.status)
-        return false
       }
-    } catch (error) {
-      console.error("Connection error:", error)
-      setStatus("😥 " + error.message)
-      return false
     } finally {
       setLoading(false)
     }
@@ -158,69 +123,54 @@ export const Connect = () => {
     const selected = accounts[index]
     if (selected) {
       selectAccount(selected.address)
-      setWallet(selected.address)
     }
   }
 
   const confirmAccountSelection = () => {
-    // If Classic Room (free), go directly to join
-    if (location.state?.roomName === 'Classic Room') {
-      setStage('join')
-    } else {
-      setStage('deposit')
-    }
+    checkDepositOrJoin()
   }
 
   const makeDeposit = async () => {
     // TODO: Implement Vara smart contract deposit
-    // For now, we'll skip this and go directly to join
-    // This will be implemented when you deploy your Vara smart contract
-    
     console.log("Deposit amount:", amount, networkConfig.symbol)
     console.log("Wallet:", wallet)
     console.log("Room:", location.state?.roomName)
-    
-    // Placeholder - return true to proceed
-    // In production, this will call your Vara smart contract
     return true
   }
 
   const openWalletDownload = () => {
     const links = getWalletDownloadLinks()
-    // Open SubWallet by default
     window.open(links.subwallet.website, '_blank')
   }
-
-  /************************************************************************************* */
 
   const nextStage = async () => {
     if (loading) return
     setLoading(true)
-    
+
     try {
       switch (stage) {
         case 'noWallet':
           openWalletDownload()
           break
-          
+
         case 'connect':
           await connectWalletPressed()
           break
-          
+
         case 'selectAccount':
           confirmAccountSelection()
           break
-          
+
         case 'join':
-          navigate('/gameScene', { 
+          navigate('/gameScene', {
             state: {
-              ...location.state, 
+              ...location.state,
               wallet,
               walletSource: accounts[selectedAccountIndex]?.meta?.source || 'unknown'
-            } 
+            }
           })
           break
-          
+
         case 'deposit':
           try {
             const depositSuccess = await makeDeposit()
@@ -234,7 +184,7 @@ export const Connect = () => {
             setStage('depositFail')
           }
           break
-          
+
         case 'depositFail':
           try {
             const retrySuccess = await makeDeposit()
@@ -245,7 +195,7 @@ export const Connect = () => {
             console.error("Deposit retry error:", e)
           }
           break
-          
+
         default:
           break
       }
@@ -260,7 +210,7 @@ export const Connect = () => {
         <div className='u-ribbon'>Play to earn</div>
         <div className='u-content'>
           <div className='u-content-container'>
-            
+
             {/* Wallet Status */}
             {walletInstalled && installedWallets.length > 0 && (
               <div className='u-wallet-info'>
@@ -282,7 +232,7 @@ export const Connect = () => {
             {stage === 'selectAccount' && accounts.length > 1 && (
               <div className='u-account-list'>
                 {accounts.map((acc, index) => (
-                  <div 
+                  <div
                     key={acc.address}
                     className={`u-account-item ${selectedAccountIndex === index ? 'selected' : ''}`}
                     onClick={() => handleAccountSelect(index)}

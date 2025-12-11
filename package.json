@@ -3,6 +3,9 @@
   "version": "0.2.0",
   "private": true,
   "dependencies": {
+    "@gear-js/api": "^0.44.2",
+    "@polkadot/api": "^16.5.4",
+    "@polkadot/extension-dapp": "^0.62.6",
     "@testing-library/jest-dom": "^5.11.4",
     "@testing-library/react": "^11.1.0",
     "@testing-library/user-event": "^12.1.10",
@@ -31,11 +34,11 @@
     "zustand": "^3.6.8"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "react-app-rewired start",
     "server": "node server/app.js",
-    "start:full": "node server/app.js | react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
+    "start:full": "node server/app.js | react-app-rewired start",
+    "build": "react-app-rewired build",
+    "test": "react-app-rewired test",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -55,5 +58,13 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "assert": "^2.1.0",
+    "buffer": "^6.0.3",
+    "crypto-browserify": "^3.12.1",
+    "process": "^0.11.10",
+    "react-app-rewired": "^2.2.1",
+    "stream-browserify": "^3.0.0"
   }
 }

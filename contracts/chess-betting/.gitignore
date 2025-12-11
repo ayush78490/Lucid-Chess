@@ -1,0 +1,15 @@
+# Deployment files
+.env
+.env.local
+
+# Build artifacts
+target/
+*.wasm
+*.opt.wasm
+*.meta.wasm
+
+# Logs
+*.log
+
+# Node modules
+node_modules/

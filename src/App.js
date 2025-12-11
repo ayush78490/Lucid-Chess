@@ -1,6 +1,9 @@
+
 import "./App.scss";
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { WalletProvider } from "./context/WalletContext";
+import { BettingProvider } from "./context/BettingContext";
 import GameSelect from "./components/UI/GameSelect/GameSelect";
 import Level from "./components/UI/Level/Level";
 import FriendPlay from "./views/FriendPlay";
@@ -9,6 +12,8 @@ import MatchPlay from "./views/MatchPlay";
 import Orientation from "./components/UI/Orientation/Orientation";
 import Connect from "./components/UI/Connect/Connect";
 import Ranking from "./components/UI/Ranking/Ranking";
+import LandingPage from "./views/LandingPage/LandingPage";
+import WalletStatus from "./components/UI/WalletStatus/WalletStatus";
 
 function App() {
   const [orientation, setOrientation] = useState(false);
@@ -28,20 +33,26 @@ function App() {
   }, []);
 
   return (
-    <BrowserRouter>
-      <div className="App">
-        <Routes>
-          <Route path="/" element={<GameSelect />} />
-          <Route path="/matchPlay" element={<MatchPlay />} />
-          <Route path="/friendPlay/*" element={<FriendPlay />} />
-          <Route path="/machinePlay" element={<Level />} />
-          <Route path="/gameScene" element={<GameScene />} />
-          <Route path="/connect" element={<Connect />} />
-          <Route path="/ranking" element={ <Ranking /> } />
-        </Routes>
-        <Orientation show={orientation}></Orientation>
-      </div>
-    </BrowserRouter>
+    <WalletProvider>
+      <BettingProvider>
+        <BrowserRouter>
+          <div className="App">
+            <WalletStatus />
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/gameSelect" element={<GameSelect />} />
+              <Route path="/matchPlay" element={<MatchPlay />} />
+              <Route path="/friendPlay/*" element={<FriendPlay />} />
+              <Route path="/machinePlay" element={<Level />} />
+              <Route path="/gameScene" element={<GameScene />} />
+              <Route path="/connect" element={<Connect />} />
+              <Route path="/ranking" element={<Ranking />} />
+            </Routes>
+            <Orientation show={orientation}></Orientation>
+          </div>
+        </BrowserRouter>
+      </BettingProvider>
+    </WalletProvider>
   );
 }
 

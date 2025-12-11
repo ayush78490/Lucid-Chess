@@ -37,9 +37,79 @@
       background-size: 100% 100%;
       font-size: 3vw;
       text-align: center;
-      font-family: Haettenschweiler, fantasy, Courier, monospace;
+      font-family: var(--font-gaming);
+      font-weight: 700;
       color: #fbfae2;
       -webkit-text-stroke: 0.05em #792a4d;
+    }
+
+    .wallet-banner {
+      position: absolute;
+      top: 4.5vw;
+      left: 10%;
+      right: 10%;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+      border: 2px solid #10b981;
+      border-radius: 10px;
+      padding: 1vw 1.5vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+      backdrop-filter: blur(10px);
+
+      .wallet-address,
+      .wallet-balance {
+        display: flex;
+        align-items: center;
+        gap: 0.5vw;
+
+        .label {
+          font-family: var(--font-gaming);
+          font-weight: 600;
+          font-size: 1.2vw;
+          color: #6ee7b7;
+        }
+
+        .value {
+          font-family: var(--font-gaming);
+          font-weight: 700;
+          font-size: 1.4vw;
+          color: #fbfae2;
+          text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+      }
+    }
+
+    .betting-info {
+      position: absolute;
+      top: 9vw;
+      left: 10%;
+      right: 10%;
+      background: rgba(66, 39, 54, 0.9);
+      border: 2px solid #80545b;
+      border-radius: 8px;
+      padding: 1vw;
+
+      .info-text {
+        color: #fbfae2;
+        font-size: 1.2vw;
+        margin-bottom: 0.5vw;
+        font-family: var(--font-gaming);
+        font-weight: 600;
+      }
+
+      .rules-grid {
+        display: flex;
+        justify-content: space-around;
+        gap: 1vw;
+
+        span {
+          color: #f9f7c9;
+          font-size: 1vw;
+          font-family: var(--font-gaming);
+        }
+      }
     }
 
     .u-content {
@@ -72,9 +142,11 @@
               display: grid;
 
               .u-item {
-                display: grid;
-                align-self: center;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
                 align-items: center;
+                gap: 0.3vw;
                 background-image: url("../../../assets/img/victory_button.png");
                 background-repeat: no-repeat;
                 background-size: 100% 100%;
@@ -82,16 +154,43 @@
                 height: 90%;
                 margin: auto;
                 color: #f9f7c9;
-                font-family: Haettenschweiler, fantasy, Courier, monospace;
+                font-family: var(--font-gaming);
+                font-weight: 700;
                 text-shadow: -2px 2px 2px #0d6c6e, 2px 2px 2px #0d6c6e,
                   2px -2px 2px #0d6c6e, -2px -2px 2px #0d6c6e;
                 -webkit-text-stroke: 0.05em #0d6c6e;
                 font-size: 2.5vw;
                 background-color: transparent;
                 border-color: transparent;
+                cursor: pointer;
+                transition: all 0.3s ease;
+
+                &.selected {
+                  transform: scale(1.05);
+                  filter: brightness(1.2);
+                }
+
+                &:disabled {
+                  opacity: 0.6;
+                  cursor: not-allowed;
+                }
+
+                .level-name {
+                  font-size: 2.5vw;
+                }
+
+                .bet-amount {
+                  font-size: 1.5vw;
+                  color: #ffd700;
+                }
+
+                .payout {
+                  font-size: 1.2vw;
+                  color: #4ade80;
+                }
               }
 
-              .u-item:active {
+              .u-item:active:not(:disabled) {
                 font-size: 2.49vw;
               }
             }
@@ -99,5 +198,88 @@
         }
       }
     }
+
+    .connect-warning {
+      position: absolute;
+      bottom: 2vw;
+      left: 20%;
+      right: 20%;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.3));
+      border: 2px solid #fbbf24;
+      border-radius: 10px;
+      padding: 1.5vw;
+      color: #fef3c7;
+      font-family: var(--font-gaming);
+      font-weight: 600;
+      font-size: 1.5vw;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+      animation: pulse 2s infinite;
+    }
+
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      z-index: 1000;
+
+      .loading-spinner {
+        text-align: center;
+        color: #fbfae2;
+
+        .spinner-icon {
+          width: 50px;
+          height: 50px;
+          border: 4px solid rgba(16, 185, 129, 0.3);
+          border-top-color: #10b981;
+          border-radius: 50%;
+          margin: 0 auto 1vw;
+          animation: spin 1s linear infinite;
+        }
+
+        p {
+          font-size: 2vw;
+          margin: 0.5vw 0;
+          font-family: var(--font-gaming);
+          font-weight: 600;
+        }
+
+        .small {
+          font-size: 1.2vw;
+          color: #4ade80;
+        }
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.02);
+    opacity: 0.9;
   }
 }

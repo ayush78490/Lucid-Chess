@@ -1,0 +1,72 @@
+.wallet-status-overlay {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.25));
+    backdrop-filter: blur(10px);
+    padding: 10px 20px;
+    border-radius: 25px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
+    border: 2px solid rgba(16, 185, 129, 0.4);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    color: white;
+    font-family: var(--font-gaming);
+    pointer-events: none;
+    animation: slideIn 0.5s ease-out;
+
+    .status-indicator {
+        width: 10px;
+        height: 10px;
+        background-color: #10b981;
+        border-radius: 50%;
+        box-shadow: 0 0 10px #10b981;
+        animation: pulse 2s infinite;
+    }
+
+    .address {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #d1fae5;
+    }
+
+    .balance-separator {
+        color: rgba(16, 185, 129, 0.5);
+        font-weight: 700;
+    }
+
+    .balance {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #6ee7b7;
+        text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    }
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.6;
+        transform: scale(1.1);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
