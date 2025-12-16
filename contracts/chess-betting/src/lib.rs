@@ -403,3 +403,20 @@ extern "C" fn state() {
     let contract = ChessBetting::get();
     msg::reply(contract, 0).expect("Failed to share state");
 }
+
+/// Metadata for the contract
+pub mod metadata {
+    use super::*;
+    use gmeta::{In, InOut, Metadata, Out};
+
+    pub struct ContractMetadata;
+
+    impl Metadata for ContractMetadata {
+        type Init = In<()>;
+        type Handle = InOut<Action, Event>;
+        type Reply = Out<Event>;
+        type Others = ();
+        type Signal = ();
+        type State = Out<ChessBetting>;
+    }
+}

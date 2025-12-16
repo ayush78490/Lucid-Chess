@@ -1,0 +1,219 @@
+{
+    "title": "Chess Betting Contract",
+    "types": {
+        "Difficulty": {
+            "variants": [
+                {
+                    "name": "AIMonkey"
+                },
+                {
+                    "name": "Beginner"
+                },
+                {
+                    "name": "Intermediate"
+                },
+                {
+                    "name": "Advanced"
+                }
+            ]
+        },
+        "GameStatus": {
+            "variants": [
+                {
+                    "name": "NotStarted"
+                },
+                {
+                    "name": "InProgress"
+                },
+                {
+                    "name": "PlayerWon"
+                },
+                {
+                    "name": "PlayerLost"
+                },
+                {
+                    "name": "PlayerQuit"
+                }
+            ]
+        },
+        "Action": {
+            "variants": [
+                {
+                    "name": "StartGame",
+                    "fields": [
+                        {
+                            "name": "difficulty",
+                            "type": "Difficulty"
+                        }
+                    ]
+                },
+                {
+                    "name": "EndGame",
+                    "fields": [
+                        {
+                            "name": "player_won",
+                            "type": "bool"
+                        }
+                    ]
+                },
+                {
+                    "name": "QuitGame"
+                },
+                {
+                    "name": "GetGameStatus"
+                },
+                {
+                    "name": "GetStats"
+                },
+                {
+                    "name": "DepositFunds"
+                },
+                {
+                    "name": "WithdrawFunds",
+                    "fields": [
+                        {
+                            "name": "amount",
+                            "type": "u128"
+                        }
+                    ]
+                }
+            ]
+        },
+        "Event": {
+            "variants": [
+                {
+                    "name": "GameStarted",
+                    "fields": [
+                        {
+                            "name": "player",
+                            "type": "ActorId"
+                        },
+                        {
+                            "name": "difficulty",
+                            "type": "Difficulty"
+                        },
+                        {
+                            "name": "bet_amount",
+                            "type": "u128"
+                        }
+                    ]
+                },
+                {
+                    "name": "GameEnded",
+                    "fields": [
+                        {
+                            "name": "player",
+                            "type": "ActorId"
+                        },
+                        {
+                            "name": "player_won",
+                            "type": "bool"
+                        },
+                        {
+                            "name": "payout",
+                            "type": "u128"
+                        }
+                    ]
+                },
+                {
+                    "name": "PlayerQuit",
+                    "fields": [
+                        {
+                            "name": "player",
+                            "type": "ActorId"
+                        },
+                        {
+                            "name": "forfeited_amount",
+                            "type": "u128"
+                        }
+                    ]
+                },
+                {
+                    "name": "GameStatus",
+                    "fields": [
+                        {
+                            "name": "status",
+                            "type": "GameStatus"
+                        },
+                        {
+                            "name": "difficulty",
+                            "type": "Option<Difficulty>"
+                        },
+                        {
+                            "name": "bet_amount",
+                            "type": "u128"
+                        }
+                    ]
+                },
+                {
+                    "name": "Stats",
+                    "fields": [
+                        {
+                            "name": "contract_balance",
+                            "type": "u128"
+                        },
+                        {
+                            "name": "total_games",
+                            "type": "u64"
+                        },
+                        {
+                            "name": "player_wins",
+                            "type": "u64"
+                        },
+                        {
+                            "name": "player_losses",
+                            "type": "u64"
+                        }
+                    ]
+                },
+                {
+                    "name": "FundsDeposited",
+                    "fields": [
+                        {
+                            "name": "amount",
+                            "type": "u128"
+                        },
+                        {
+                            "name": "new_balance",
+                            "type": "u128"
+                        }
+                    ]
+                },
+                {
+                    "name": "FundsWithdrawn",
+                    "fields": [
+                        {
+                            "name": "amount",
+                            "type": "u128"
+                        },
+                        {
+                            "name": "new_balance",
+                            "type": "u128"
+                        }
+                    ]
+                },
+                {
+                    "name": "Error",
+                    "fields": [
+                        {
+                            "name": "message",
+                            "type": "String"
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "init": {
+        "input": null,
+        "output": null
+    },
+    "handle": {
+        "input": "Action",
+        "output": "Event"
+    },
+    "state": {
+        "input": null,
+        "output": "ChessBetting"
+    }
+}

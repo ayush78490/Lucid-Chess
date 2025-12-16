@@ -5,11 +5,13 @@ edition = "2021"
 
 [dependencies]
 gstd = "1.4.1"
+gmeta = "1.4.1"
 parity-scale-codec = { version = "3", default-features = false }
 scale-info = { version = "2", default-features = false }
 
 [build-dependencies]
 gear-wasm-builder = "1.4.1"
+gmeta = "1.4.1"
 
 [profile.release]
 lto = true
